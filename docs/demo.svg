@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" role="img" aria-label="Terminal animation of a real Claude Code session. The user says they are closing the chat; Relay warns that greet.py is not committed and asks first. After yes, it saves CLAUDE.local.md, which git does not see, and a backup. In a new chat in the same folder, Claude answers what was left unfinished without opening any file.">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;fill:#e6e6e6}
+.d{fill:#8a8a8a} .good{fill:#4ade80}
+.lbl{font-size:13px;font-weight:700;letter-spacing:.14em}
+.a{opacity:0;animation-duration:20.0s;animation-iteration-count:infinite;animation-timing-function:linear}
+@keyframes k0{0%,0.99%{opacity:0}1.0%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k1{0%,2.49%{opacity:0}2.5%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k2{0%,7.99%{opacity:0}8.0%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k3{0%,12.99%{opacity:0}13.0%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k4{0%,15.49%{opacity:0}15.5%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k5{0%,17.99%{opacity:0}18.0%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k6{0%,24.99%{opacity:0}25.0%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k7{0%,30.99%{opacity:0}31.0%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k8{0%,33.99%{opacity:0}34.0%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k9{0%,36.99%{opacity:0}37.0%,62.0%{opacity:1}62.4%,100%{opacity:0}}@keyframes k10{0%,63.99%{opacity:0}64.0%,98.0%{opacity:1}98.4%,100%{opacity:0}}@keyframes k11{0%,65.99%{opacity:0}66.0%,98.0%{opacity:1}98.4%,100%{opacity:0}}@keyframes k12{0%,71.99%{opacity:0}72.0%,98.0%{opacity:1}98.4%,100%{opacity:0}}@keyframes k13{0%,74.99%{opacity:0}75.0%,98.0%{opacity:1}98.4%,100%{opacity:0}}@keyframes k14{0%,76.99%{opacity:0}77.0%,98.0%{opacity:1}98.4%,100%{opacity:0}}@keyframes k15{0%,81.99%{opacity:0}82.0%,98.0%{opacity:1}98.4%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a{animation:none;opacity:1}.x{display:none}}
+</style>
+<rect width="860" height="400" rx="14" fill="#161616"/>
+<rect width="860" height="38" rx="14" fill="#232323"/><rect y="24" width="860" height="14" fill="#232323"/>
+<circle cx="24" cy="19" r="6" fill="#ff5f57"/><circle cx="46" cy="19" r="6" fill="#febc2e"/><circle cx="68" cy="19" r="6" fill="#28c840"/>
+<text x="430" y="24" text-anchor="middle" style="font-size:13px;fill:#8a8a8a">claude</text>
+<g transform="translate(0,28)">
+<text class="a lbl good" style="animation-name:k0" x="30" y="60">CHAT 1 · REAL CLAUDE CODE SESSION</text>
+<text class="a " style="animation-name:k1" x="30" y="100"><tspan class="d">you&#160;›</tspan>&#160;&#160;add greet.py with greet(name). don't commit</text>
+<text class="a " style="animation-name:k2" x="30" y="136"><tspan class="d">you&#160;›</tspan>&#160;&#160;I'm closing this chat</text>
+<text class="a " style="animation-name:k3" x="30" y="172"><tspan class="d">claude&#160;›</tspan>&#160;&#160;Left behind: greet.py is not committed.</text>
+<text class="a " style="animation-name:k4" x="30" y="198">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;I'll save this chat to CLAUDE.local.md.</text>
+<text class="a " style="animation-name:k5" x="30" y="224">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Close this chat?</text>
+<text class="a " style="animation-name:k6" x="30" y="260"><tspan class="d">you&#160;›</tspan>&#160;&#160;yes</text>
+<text class="a " style="animation-name:k7" x="30" y="296"><tspan class="good">✓</tspan>&#160;&#160;saved CLAUDE.local.md&#160;&#160;<tspan class="d">git doesn't see it</tspan></text>
+<text class="a " style="animation-name:k8" x="30" y="322"><tspan class="good">✓</tspan>&#160;&#160;backup in ~/.claude/notes/demo.md</text>
+<text class="a " style="animation-name:k9" x="30" y="348"><tspan class="good">✓</tspan>&#160;&#160;safe to close · greet.py still uncommitted</text>
+<text class="a lbl good" style="animation-name:k10" x="30" y="60">CHAT 2 · NEW SESSION, SAME FOLDER, NOTHING PASTED</text>
+<text class="a " style="animation-name:k11" x="30" y="100"><tspan class="d">you&#160;›</tspan>&#160;&#160;what did we leave unfinished?</text>
+<text class="a " style="animation-name:k12" x="30" y="136"><tspan class="d">claude&#160;›</tspan>&#160;&#160;Added greet.py: greet(name) returns 'Hello, ' + name.</text>
+<text class="a " style="animation-name:k13" x="30" y="162">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Still open: not run or tested, not committed</text>
+<text class="a " style="animation-name:k14" x="30" y="188">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;(you said not to commit then).</text>
+<text class="a x" style="animation-name:k15" x="30" y="232"><tspan class="d">It read CLAUDE.local.md on start. No files opened, no commands run.</tspan></text>
+</g>
+</svg>
