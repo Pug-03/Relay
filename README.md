@@ -22,6 +22,7 @@
   <a href="#use">Use</a> ·
   <a href="#what-gets-saved">What gets saved</a> ·
   <a href="#restore">Restore</a> ·
+  <a href="#faq">FAQ</a> ·
   <a href="#good-to-know">Good to know</a>
 </p>
 
@@ -111,7 +112,17 @@ Relay tells you what would be left behind and asks once. Answer:
 - **not yet**: nothing is written;
 - **commit first** (or anything else): it does that, then asks again.
 
-Next time, open Claude Code in the same project folder and just start working. You can also call it directly with `/relay`.
+You can also call it directly with `/relay`.
+
+### The next chat
+
+Close the chat, or quit your editor; nothing else needs to stay open. Days later:
+
+1. Open Claude Code in the **same project folder**.
+2. Claude Code loads `CLAUDE.local.md` before you type anything.
+3. Carry on with your next request. Claude already knows how you like to work, the project, what is done, what is open and what was decided.
+
+Want to check what it remembers first? Ask "what did we leave unfinished?" and it answers from the notes.
 
 ## What gets saved
 
@@ -151,6 +162,43 @@ It refuses to overwrite an existing `CLAUDE.local.md` unless you add `--force`.
 - **30 unit tests** on Ubuntu, macOS and Windows, against real git repos: clean and dirty trees, file names with spaces and Thai letters, renames, unpushed commits, worktrees, an exclude file without a final newline, a `.gitignore` that already covers the notes, a notes file git already tracks, backups with the same project name from two folders, restore with and without `--force`.
 - **A real Claude Code session** (the demo): the first message got a warning and a question, with no file written; "yes" wrote the notes, `git status` stayed clean of them, and the backup appeared. A new chat in the same folder answered what was left unfinished without opening a file.
 - **When it runs, in real Claude Code sessions: 15 of 15.** It ran for all 10 closing phrases (Thai, English, French, Japanese, Spanish) and for none of the 5 look-alikes, such as "close the modal when the user clicks outside it", "ปิด popup ใน index.html" and "ปิด server ที่รันอยู่".
+
+## FAQ
+
+<details>
+<summary><b>Can I read or edit the notes?</b></summary>
+
+Yes. `CLAUDE.local.md` is plain Markdown at the top of your project. Fix anything that is wrong; the next close keeps your edits where they are still true.
+
+</details>
+
+<details>
+<summary><b>Does it cost tokens every chat?</b></summary>
+
+A little: the notes are loaded at the start of each chat in that folder. That is why Relay keeps them to about 100 lines, in English, and rewrites the status instead of adding to it.
+
+</details>
+
+<details>
+<summary><b>I said "close" by accident. Will it write anything?</b></summary>
+
+No. Relay always asks first. Answer "not yet" and nothing is written.
+
+</details>
+
+<details>
+<summary><b>How do I stop using it in one project?</b></summary>
+
+Delete `CLAUDE.local.md` there, and the backup in `~/.claude/notes/` if you want. Relay only writes when you close a chat through it.
+
+</details>
+
+<details>
+<summary><b>Does it commit or push for me?</b></summary>
+
+No. It tells you what is not committed or not pushed, and does it only if you ask. For tidy commits, use [Slice](https://github.com/Pug-03/Slice).
+
+</details>
 
 ## Good to know
 
