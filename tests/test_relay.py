@@ -341,6 +341,14 @@ class SkillFile(unittest.TestCase):
         self.assertLess(len(head), 1024 + 40)
         self.assertIn("scripts/relay.py", text)
 
+    def test_notes_layout(self):
+        with open(SKILL, encoding="utf-8") as f:
+            text = f.read()
+        for section in ("## How to work with this user", "## The project", "## Key files",
+                        "## Where we are", "## Still open", "## Traps", "## Decided, don't redo"):
+            self.assertIn(section, text)
+        self.assertIn("150 to 200 lines", text)
+
 
 if __name__ == "__main__":
     unittest.main()

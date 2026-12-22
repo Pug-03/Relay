@@ -51,7 +51,7 @@ If `notes.exists`, read `CLAUDE.local.md`: it holds what earlier chats knew. If 
 
 ### 3. Write the file
 
-Replace the whole `CLAUDE.local.md`; never append a second copy. Write in English, which is shorter to read every chat, and say which language to reply in. Stay under about 100 lines. Leave out empty sections.
+Replace the whole `CLAUDE.local.md`; never append a second copy. Write in English, which is shorter to read every chat, and say which language to reply in. Aim for 150 to 200 lines: enough detail that the next chat never has to ask, short enough to read at every start. Be specific: paths, commands, names, numbers, commit hashes. Leave out empty sections.
 
 ```
 # <Project>: notes for the next chat
@@ -63,19 +63,25 @@ here that git can tell you.
 <language and tone, commit and push rules, what to ask before doing>
 
 ## The project
-<what it is, where things are, how to build, run and test>
+<what it is, stack and versions, where things are, exact commands to build, run and test, with expected results>
+
+## Key files
+<the files and folders that matter, one line each on what they do>
 
 ## Where we are
 <recent work, newest first, with commit hashes>
 
 ## Still open
-<what is left, and what it waits for>
+<what is left, who or what it waits for, what was never checked>
+
+## Traps
+<problems met before and how they were solved, so they are not hit again>
 
 ## Decided, don't redo
 <decisions and things the user said no to, with the reason>
 ```
 
-"How to work", "The project" and "Decided" change slowly: keep old lines, add new ones, drop only what is no longer true. Rewrite "Where we are" and "Still open" each time, and trim old history when the file grows long.
+"How to work", "The project", "Key files", "Traps" and "Decided" change slowly: keep old lines, add new ones, drop only what is no longer true. Rewrite "Where we are" and "Still open" each time. Past 200 lines, shorten old history first, then merge lines; never drop a rule, trap or decision that still holds.
 
 ### 4. Protect and back up
 
