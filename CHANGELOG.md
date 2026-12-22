@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to Relay. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-22
+
+### Added
+- The `relay` skill: say you are closing the chat, in any language, and Relay warns about uncommitted files, unpushed commits and running programs, asks once, and after a yes saves `CLAUDE.local.md` at the project's top folder for the next Claude Code chat to load by itself.
+- `scripts/relay.py` with `check`, `protect`, `backup` and `restore`. `protect` uses the repo's local `.git/info/exclude` (worktrees included), verifies that git ignores the notes, and refuses when git already tracks them. Backups go to `~/.claude/notes/<project>.md`.
+- 28 unit tests and CI on Ubuntu, macOS and Windows.
+
+### Tested
+- A real Claude Code session: the first message got a warning and a question with no file written; "yes" wrote the notes, kept them out of `git status`, and made the backup. A new chat in the same folder answered what was left unfinished without opening a file.
+- Triggering in real Claude Code sessions: 10 of 10 closing phrases in five languages ran Relay; 0 of 5 look-alikes ("close the modal", "ปิด popup", "ปิด server") did.
