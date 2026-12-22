@@ -48,7 +48,7 @@ Relay does the handoff for you. When you say you're closing the chat, it writes 
   </tr>
   <tr>
     <td valign="top"><h4>Backed up</h4>A copy goes to <code>~/.claude/notes/</code>, so a deleted folder or a fresh clone loses nothing.</td>
-    <td valign="top"><h4>Short and current</h4>About 100 lines, updated in place. Your rules and decisions are kept; status and open work are rewritten each time.</td>
+    <td valign="top"><h4>Detailed, not bloated</h4>150 to 200 lines, updated in place. Your rules and decisions are kept; status and open work are rewritten each time.</td>
     <td valign="top"><h4>Any language</h4>"จะปิดแชทแล้ว", "I'm done for today", "今日はここまで": tested in five languages.</td>
   </tr>
 </table>
@@ -145,7 +145,7 @@ here that git can tell you.
 - `greet.py` is uncommitted (user said not to commit in that task).
 ```
 
-This is the real file from the test session in the demo. Bigger projects also get **The project** (how to build, run and test) and **Decided, don't redo**. Relay never writes passwords, keys, tokens or `.env` values: it says where a secret lives, never what it is.
+This is the real file from the test session in the demo. Real projects also get **The project** (stack, exact build, run and test commands), **Key files**, **Traps** (problems already solved) and **Decided, don't redo**. Relay never writes passwords, keys, tokens or `.env` values: it says where a secret lives, never what it is.
 
 ## Restore
 
@@ -159,7 +159,7 @@ It refuses to overwrite an existing `CLAUDE.local.md` unless you add `--force`.
 
 ## Tested
 
-- **30 unit tests** on Ubuntu, macOS and Windows, against real git repos: clean and dirty trees, file names with spaces and Thai letters, renames, unpushed commits, worktrees, an exclude file without a final newline, a `.gitignore` that already covers the notes, a notes file git already tracks, backups with the same project name from two folders, restore with and without `--force`.
+- **31 unit tests** on Ubuntu, macOS and Windows, against real git repos: clean and dirty trees, file names with spaces and Thai letters, renames, unpushed commits, worktrees, an exclude file without a final newline, a `.gitignore` that already covers the notes, a notes file git already tracks, backups with the same project name from two folders, restore with and without `--force`.
 - **A real Claude Code session** (the demo): the first message got a warning and a question, with no file written; "yes" wrote the notes, `git status` stayed clean of them, and the backup appeared. A new chat in the same folder answered what was left unfinished without opening a file.
 - **When it runs, in real Claude Code sessions: 15 of 15.** It ran for all 10 closing phrases (Thai, English, French, Japanese, Spanish) and for none of the 5 look-alikes, such as "close the modal when the user clicks outside it", "ปิด popup ใน index.html" and "ปิด server ที่รันอยู่".
 
@@ -175,7 +175,7 @@ Yes. `CLAUDE.local.md` is plain Markdown at the top of your project. Fix anythin
 <details>
 <summary><b>Does it cost tokens every chat?</b></summary>
 
-A little: the notes are loaded at the start of each chat in that folder. That is why Relay keeps them to about 100 lines, in English, and rewrites the status instead of adding to it.
+A little: the notes are loaded at the start of each chat in that folder. That is why Relay keeps them to 150 to 200 lines, in English, and rewrites the status instead of adding to it.
 
 </details>
 

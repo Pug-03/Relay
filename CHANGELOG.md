@@ -2,6 +2,14 @@
 
 All notable changes to Relay. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-22
+
+### Changed
+- Notes are more detailed: 150 to 200 lines instead of about 100, with exact commands and expected results, plus two new sections, **Key files** and **Traps** (problems already solved). When the file grows, old history is shortened first; rules, traps and decisions that still hold are never dropped.
+
+### Fixed
+- CI pins the macOS runner to `macos-15`; `macos-latest` jobs kept being cancelled before they started.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added
