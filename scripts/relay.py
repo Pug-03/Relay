@@ -18,6 +18,9 @@ import sys
 NOTES = "CLAUDE.local.md"
 SOURCE_PREFIX = "<!-- relay backup of: "
 SOURCE_SUFFIX = " -->"
+MAX_CHANGED = 30
+NO_GIT = {"branch": None, "upstream": None, "ahead": None, "behind": None,
+          "changes": None, "changed": [], "last_commit": None}
 
 
 class Refused(Exception):
@@ -27,8 +30,10 @@ class Refused(Exception):
 
 
 def git(cwd, *args, raw=False):
+    """Run git; return (exit code, stdout). stdout is stripped unless raw. 127 if git is missing."""
     try:
-        res = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+        res = subprocess.run(["git", *args], cwd=cwd, capture_output=True,
+                             text=True, encoding="utf-8", errors="replace")
     except FileNotFoundError:
         return 127, ""
     return res.returncode, res.stdout if raw else res.stdout.strip()
@@ -97,12 +102,34 @@ def new_backup_path(root):
     raise Refused("too many backups with the same name in " + folder)
 
 
-def git_state(root):
+def changed_paths(root):
+    """Uncommitted paths, unquoted. -z keeps spaces and non-ASCII names as they are."""
+    code, out = git(root, "status", "--porcelain", "-z", "--untracked-files=all", raw=True)
+    if code != 0:
+        return []
+    fields = out.split("\0")
+    paths = []
+    i = 0
+    while i < len(fields):
+        entry = fields[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        paths.append(entry[3:])
+        if entry[0] in "RC":  # a rename or copy is followed by its old path
+            i += 1
+    return paths
+
+
+def current_branch(root):
     code, branch = git(root, "branch", "--show-current")
-    branch = branch or None
-    if branch is None:
-        c, sha = git(root, "rev-parse", "--short", "HEAD")
-        branch = f"(detached at {sha})" if c == 0 else None
+    if code == 0 and branch:
+        return branch
+    code, sha = git(root, "rev-parse", "--short", "HEAD")
+    return f"(detached at {sha})" if code == 0 and sha else None
+
+
+def git_state(root):
     code, upstream = git(root, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
     upstream = upstream if code == 0 and upstream else None
     ahead = behind = None
@@ -110,22 +137,16 @@ def git_state(root):
         code, counts = git(root, "rev-list", "--left-right", "--count", "@{u}...HEAD")
         if code == 0 and counts:
             behind, ahead = (int(x) for x in counts.split())
-    code, status = git(root, "status", "--porcelain", "--untracked-files=all", raw=True)
-    changed = []
-    for line in status.splitlines() if code == 0 else []:
-        path = line[3:]
-        if " -> " in path:
-            path = path.split(" -> ", 1)[1]
-        changed.append(path.strip('"'))
-    c, last = git(root, "log", "-1", "--format=%h %s")
+    changed = changed_paths(root)
+    code, last = git(root, "log", "-1", "--format=%h %s")
     return {
-        "branch": branch,
+        "branch": current_branch(root),
         "upstream": upstream,
         "ahead": ahead,
         "behind": behind,
         "changes": len(changed),
-        "changed": changed[:30],
-        "last_commit": last if c == 0 and last else None,
+        "changed": changed[:MAX_CHANGED],
+        "last_commit": last if code == 0 and last else None,
     }
 
 
@@ -139,13 +160,27 @@ def ignored(root):
     return code == 0
 
 
+def check_summary(out):
+    bits = [out["name"]]
+    if out["git"]:
+        bits.append(f"branch {out['branch']}")
+        bits.append(f"{out['changes']} uncommitted")
+        if out["ahead"]:
+            bits.append(f"{out['ahead']} not pushed")
+        if out["upstream"] is None:
+            bits.append("no upstream")
+    else:
+        bits.append("not a git repo")
+    notes = out["notes"]
+    bits.append(f"notes: {notes['lines']} lines" if notes["exists"] else "notes: none")
+    return ", ".join(bits)
+
+
 def cmd_check(cwd, args):
     root, is_git = find_root(cwd)
     notes_path = os.path.join(root, NOTES)
     exists = os.path.isfile(notes_path)
-    lines = read_text(notes_path).count("\n") if exists else 0
-    if exists and lines == 0 and os.path.getsize(notes_path):
-        lines = 1
+    lines = len(read_text(notes_path).splitlines()) if exists else 0
     out = {
         "root": root,
         "name": os.path.basename(root),
@@ -160,23 +195,27 @@ def cmd_check(cwd, args):
         },
         "backup": find_backup(root),
     }
-    if is_git:
-        out.update(git_state(root))
-    else:
-        out.update({"branch": None, "upstream": None, "ahead": None, "behind": None,
-                    "changes": None, "changed": [], "last_commit": None})
-    bits = [out["name"]]
-    if is_git:
-        bits.append(f"branch {out['branch']}")
-        bits.append(f"{out['changes']} uncommitted")
-        if out["ahead"]:
-            bits.append(f"{out['ahead']} not pushed")
-        if out["upstream"] is None:
-            bits.append("no upstream")
-    else:
-        bits.append("not a git repo")
-    bits.append(f"notes: {'yes, %d lines' % lines if exists else 'none'}")
-    return out, ", ".join(bits)
+    out.update(git_state(root) if is_git else NO_GIT)
+    return out, check_summary(out)
+
+
+def exclude_file(root):
+    """The repo's local exclude file. The common dir makes worktrees share the main repo's file."""
+    code, common = git(root, "rev-parse", "--git-common-dir")
+    if code != 0 or not common:
+        raise RuntimeError("could not find the git folder")
+    return os.path.join(root, common, "info", "exclude")  # join keeps an absolute common as is
+
+
+def add_line(path, line):
+    """Append line to path unless it is already there. Returns True if it was added."""
+    text = read_text(path) if os.path.exists(path) else ""
+    if line in (l.strip() for l in text.splitlines()):
+        return False
+    if text and not text.endswith("\n"):
+        text += "\n"
+    write_text(path, text + line + "\n")
+    return True
 
 
 def cmd_protect(cwd, args):
@@ -187,24 +226,13 @@ def cmd_protect(cwd, args):
     if tracked(root):
         raise Refused(f"{NOTES} is already tracked by git: ignoring it will not keep it out of commits. "
                       "Ask the user before removing it from git.", root=root, git=True, tracked=True)
-    added = False
-    exclude = None
+    exclude, added = None, False
     if not ignored(root):
-        code, common = git(root, "rev-parse", "--git-common-dir")
-        if code != 0 or not common:
-            raise RuntimeError("could not find the git folder")
-        common = common if os.path.isabs(common) else os.path.join(root, common)
-        exclude = os.path.join(common, "info", "exclude")
-        text = read_text(exclude) if os.path.exists(exclude) else ""
-        if NOTES not in [l.strip() for l in text.splitlines()]:
-            if text and not text.endswith("\n"):
-                text += "\n"
-            write_text(exclude, text + NOTES + "\n")
-            added = True
-    ok = ignored(root)
+        exclude = exclude_file(root)
+        added = add_line(exclude, NOTES)
     code, status = git(root, "status", "--porcelain", "--untracked-files=all", "--", NOTES)
-    listed = code == 0 and bool(status)
-    out = {"root": root, "git": True, "added": added, "ignored": ok and not listed,
+    hidden = ignored(root) and not (code == 0 and status)
+    out = {"root": root, "git": True, "added": added, "ignored": hidden,
            "tracked": False, "exclude": exclude}
     if not out["ignored"]:
         raise Refused(f"{NOTES} is still visible to git", **out)
@@ -231,8 +259,8 @@ def cmd_restore(cwd, args):
     if os.path.exists(notes_path) and not force:
         raise Refused(f"{NOTES} already exists; pass --force to replace it with the backup",
                       root=root, backup=path, restored=False)
-    text = read_text(path).split("\n", 1)
-    write_text(notes_path, text[1] if len(text) > 1 else "")
+    _, _, body = read_text(path).partition("\n")  # drop the source line
+    write_text(notes_path, body)
     return {"root": root, "backup": path, "restored": True}, f"restored {NOTES} from {path}"
 
 
@@ -250,6 +278,9 @@ def main(argv):
         out, summary, code = dict(e.extra, error=str(e)), "refused: " + str(e), 2
     except Exception as e:  # report, never crash with a traceback the agent must parse
         out, summary, code = {"error": f"{type(e).__name__}: {e}"}, "error: " + str(e), 1
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles may not default to UTF-8
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=2))
     sys.stderr.write("relay: " + summary + "\n")
     return code

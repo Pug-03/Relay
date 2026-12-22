@@ -148,7 +148,7 @@ It refuses to overwrite an existing `CLAUDE.local.md` unless you add `--force`.
 
 ## Tested
 
-- **28 unit tests** on Ubuntu, macOS and Windows, against real git repos: clean and dirty trees, unpushed commits, worktrees, an exclude file without a final newline, a `.gitignore` that already covers the notes, a notes file git already tracks, backups with the same project name from two folders, restore with and without `--force`.
+- **30 unit tests** on Ubuntu, macOS and Windows, against real git repos: clean and dirty trees, file names with spaces and Thai letters, renames, unpushed commits, worktrees, an exclude file without a final newline, a `.gitignore` that already covers the notes, a notes file git already tracks, backups with the same project name from two folders, restore with and without `--force`.
 - **A real Claude Code session** (the demo): the first message got a warning and a question, with no file written; "yes" wrote the notes, `git status` stayed clean of them, and the backup appeared. A new chat in the same folder answered what was left unfinished without opening a file.
 - **When it runs, in real Claude Code sessions: 15 of 15.** It ran for all 10 closing phrases (Thai, English, French, Japanese, Spanish) and for none of the 5 look-alikes, such as "close the modal when the user clicks outside it", "ปิด popup ใน index.html" and "ปิด server ที่รันอยู่".
 

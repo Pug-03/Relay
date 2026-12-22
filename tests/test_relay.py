@@ -13,7 +13,8 @@ NOTES = "CLAUDE.local.md"
 
 
 def run(cwd, *args, env=None):
-    return subprocess.run(list(args), cwd=cwd, capture_output=True, text=True, env=env)
+    return subprocess.run(list(args), cwd=cwd, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", env=env)
 
 
 class Box:
@@ -115,6 +116,21 @@ class Check(Base):
         self.assertEqual(out["notes"]["lines"], 2)
         self.assertTrue(out["notes"]["ignored"])
         self.assertFalse(out["notes"]["tracked"])
+
+    def test_names_with_spaces_thai_and_renames(self):
+        self.b.write("old name.txt", "a\n")
+        self.b.commit_all()
+        self.b.git("mv", "old name.txt", "new name.txt")
+        self.b.write("งาน.txt", "n\n")
+        res, out = self.b.relay_json("check")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(sorted(out["changed"]), ["new name.txt", "งาน.txt"])
+        self.assertIn("งาน.txt", res.stdout)
+
+    def test_notes_line_count_without_final_newline(self):
+        self.b.write(NOTES, "one\ntwo")
+        _, out = self.b.relay_json("check")
+        self.assertEqual(out["notes"]["lines"], 2)
 
     def test_ahead_of_upstream(self):
         remote = os.path.join(self.b.home, "remote.git")
