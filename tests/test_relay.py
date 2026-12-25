@@ -8,6 +8,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "relay.py")
+HOOK = os.path.join(ROOT, "scripts", "notes_hook.py")
 SKILL = os.path.join(ROOT, "SKILL.md")
 NOTES = "CLAUDE.local.md"
 
@@ -330,6 +331,34 @@ class Cli(Base):
     def test_human_summary_on_stderr(self):
         res = self.b.relay("check")
         self.assertTrue(res.stderr.strip())
+
+
+class NotesHook(Base):
+    def message(self, cwd):
+        res = subprocess.run([sys.executable, HOOK], input=json.dumps({"cwd": cwd}), env=self.b.env,
+                             capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        return json.loads(res.stdout)["systemMessage"]
+
+    def test_found_from_subfolder(self):
+        self.b.write(NOTES, "# proj\nUpdated 2026-12-22 · branch main\n")
+        self.b.write("sub/a.txt", "a")
+        msg = self.message(os.path.join(self.b.path, "sub"))
+        self.assertIn("notes found, updated 2026-12-22", msg)
+        self.assertIn(os.path.join(self.b.path, NOTES), msg)
+
+    def test_only_backup_left(self):
+        self.b.write(NOTES, "# proj\n")
+        self.b.relay("backup")
+        os.remove(os.path.join(self.b.path, NOTES))
+        self.assertIn("there is a backup", self.message(self.b.path))
+
+    def test_none(self):
+        self.assertIn("no notes for", self.message(self.b.path))
+
+    def test_bad_input_does_not_fail(self):
+        res = subprocess.run([sys.executable, HOOK], input="nope", capture_output=True, text=True)
+        self.assertEqual((res.returncode, res.stdout), (0, ""))
 
 
 class SkillFile(unittest.TestCase):

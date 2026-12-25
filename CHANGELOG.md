@@ -2,6 +2,11 @@
 
 All notable changes to Relay. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `scripts/notes_hook.py`, an optional `SessionStart` hook that says whether the notes are there each time a chat opens, or that only a backup is left. The README shows how to add it and check it with `/hooks`.
+
 ## [1.1.0] - 2026-12-22
 
 ### Changed

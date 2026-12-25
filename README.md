@@ -124,6 +124,41 @@ Close the chat, or quit your editor; nothing else needs to stay open. Days later
 
 Want to check what it remembers first? Ask "what did we leave unfinished?" and it answers from the notes.
 
+### See that the notes are there (recommended)
+
+Claude Code loads the notes silently. Add this optional hook and every chat opens with a line that tells you whether they are there:
+
+```text
+Relay: notes found, updated 2026-12-22: /Users/you/code/demo/CLAUDE.local.md
+```
+
+If there are none, it says so, which usually means you opened the wrong folder. If only the backup is left, it tells you that too.
+
+**1. Add the hook** to `~/.claude/settings.json`. If the file already has a `"hooks"` block, add only the `"SessionStart"` part inside it. Or paste this into Claude Code and ask it to add the hook for you.
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/skills/relay/scripts/notes_hook.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**2. Check it** by typing `/hooks` in Claude Code: `SessionStart` should list `notes_hook.py`. Then open a new chat and look for the line.
+
+The hook only reads, and Relay works the same without it. It tells you the file is where Claude Code looks; to see what a chat actually loaded, type `/context` and look under **Memory files**.
+
 ## What gets saved
 
 One file at the top of your project, `CLAUDE.local.md`, in English to keep it short. It tells the next chat which language to answer you in.
@@ -159,7 +194,7 @@ It refuses to overwrite an existing `CLAUDE.local.md` unless you add `--force`.
 
 ## Tested
 
-- **31 unit tests** on Ubuntu, macOS and Windows, against real git repos: clean and dirty trees, file names with spaces and Thai letters, renames, unpushed commits, worktrees, an exclude file without a final newline, a `.gitignore` that already covers the notes, a notes file git already tracks, backups with the same project name from two folders, restore with and without `--force`.
+- **35 unit tests** on Ubuntu, macOS and Windows, against real git repos: clean and dirty trees, file names with spaces and Thai letters, renames, unpushed commits, worktrees, an exclude file without a final newline, a `.gitignore` that already covers the notes, a notes file git already tracks, backups with the same project name from two folders, restore with and without `--force`, the notes hook.
 - **A real Claude Code session** (the demo): the first message got a warning and a question, with no file written; "yes" wrote the notes, `git status` stayed clean of them, and the backup appeared. A new chat in the same folder answered what was left unfinished without opening a file.
 - **When it runs, in real Claude Code sessions: 15 of 15.** It ran for all 10 closing phrases (Thai, English, French, Japanese, Spanish) and for none of the 5 look-alikes, such as "close the modal when the user clicks outside it", "ปิด popup ใน index.html" and "ปิด server ที่รันอยู่".
 
